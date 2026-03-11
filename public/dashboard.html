@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOON — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #f0ece4;
+    --moon: #c8b8ff;
+    --acid: #d4ff00;
+    --red: #ff3131;
+    --green: #00ff88;
+    --gray: #111;
+    --mid: #1e1e1e;
+    --border: #242424;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    cursor: default;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 220px;
+    background: var(--gray);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.12em;
+  }
+  .sidebar-logo span { color: var(--moon); }
+
+  .sidebar-tag {
+    font-size: 0.5rem;
+    letter-spacing: 0.2em;
+    color: #555;
+    margin-top: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .nav-section {
+    padding: 20px 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .nav-label {
+    font-size: 0.5rem;
+    letter-spacing: 0.3em;
+    color: #444;
+    padding: 0 24px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: #666;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    text-decoration: none;
+  }
+  .nav-item:hover { color: var(--white); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--moon); background: rgba(200,184,255,0.06); border-right: 2px solid var(--moon); }
+
+  .nav-icon { width: 20px; text-align: center; font-size: 0.9rem; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--red);
+    color: var(--white);
+    font-size: 0.5rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .sidebar-bottom {
+    padding: 20px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .barber-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--moon), var(--acid));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--black);
+    flex-shrink: 0;
+  }
+
+  .barber-name { font-size: 0.7rem; letter-spacing: 0.08em; }
+  .barber-status { font-size: 0.55rem; color: var(--green); letter-spacing: 0.1em; }
+
+  /* MAIN */
+  .main {
+    margin-left: 220px;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    height: 64px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 36px;
+    background: rgba(8,8,8,0.9);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.1em;
+    color: var(--white);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .date-badge {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: #555;
+  }
+
+  .btn-sm {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--white);
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .btn-sm:hover { border-color: var(--moon); color: var(--moon); }
+  .btn-sm.green { border-color: var(--green); color: var(--green); }
+  .btn-sm.green:hover { background: rgba(0,255,136,0.08); }
+  .btn-sm.red { border-color: var(--red); color: var(--red); }
+  .btn-sm.red:hover { background: rgba(255,49,49,0.08); }
+
+  .content {
+    padding: 36px;
+  }
+
+  /* TABS */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-bottom: 2px;
+  }
+
+  .stat-card {
+    background: var(--gray);
+    border: 1px solid var(--border);
+    padding: 28px 28px;
+  }
+
+  .stat-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    color: #555;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-sub {
+    font-size: 0.55rem;
+    color: #555;
+    letter-spacing: 0.1em;
+  }
+
+  .stat-up { color: var(--green); }
+  .stat-moon { color: var(--moon); }
+  .stat-acid { color: var(--acid); }
+
+  /* TODAY SCHEDULE */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 2px;
+    margin-bottom: 2px;
+  }
+
+  .panel {
+    background: var(--gray);
+    border: 1px solid var(--border);
+    padding: 28px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .panel-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+  }
+
+  .panel-tag {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: #555;
+    text-transform: uppercase;
+  }
+
+  /* APPOINTMENT CARD */
+  .appt-card {
+    border: 1px solid var(--border);
+    padding: 18px 20px;
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    transition: border-color 0.15s;
+  }
+  .appt-card:hover { border-color: #333; }
+  .appt-card.confirmed { border-left: 3px solid var(--green); }
+  .appt-card.pending { border-left: 3px solid var(--acid); }
+  .appt-card.cancelled { border-left: 3px solid var(--red); opacity: 0.5; }
+
+  .appt-time {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    color: var(--moon);
+    text-align: center;
+    line-height: 1.2;
+  }
+  .appt-time small { font-family: 'Space Mono', monospace; font-size: 0.5rem; color: #555; display: block; letter-spacing: 0.1em; }
+
+  .appt-info {}
+  .appt-name { font-size: 0.8rem; letter-spacing: 0.06em; margin-bottom: 3px; }
+  .appt-service { font-size: 0.6rem; color: #888; letter-spacing: 0.08em; }
+  .appt-phone { font-size: 0.55rem; color: #555; letter-spacing: 0.08em; margin-top: 3px; }
+
+  .appt-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+  }
+
+  .appt-price { font-size: 0.7rem; color: var(--acid); letter-spacing: 0.08em; margin-bottom: 4px; }
+
+  /* QUICK SMS */
+  .sms-panel {}
+  .sms-input-wrap {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .sms-to {
+    background: var(--black);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    padding: 10px 14px;
+    flex: 1;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .sms-to:focus { border-color: var(--moon); }
+  .sms-body {
+    background: var(--black);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    padding: 12px 14px;
+    height: 80px;
+    resize: none;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 10px;
+  }
+  .sms-body:focus { border-color: var(--moon); }
+
+  .quick-replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .qr-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    border: 1px solid var(--border);
+    background: none;
+    color: #888;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .qr-btn:hover { border-color: var(--moon); color: var(--moon); }
+
+  /* CLIENTS TABLE */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+  }
+
+  thead tr {
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: #555;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #171717;
+    vertical-align: middle;
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.01); }
+
+  .client-name { font-size: 0.8rem; }
+  .client-phone { font-size: 0.6rem; color: #666; margin-top: 2px; }
+
+  .tier-badge {
+    font-size: 0.55rem;
+    letter-spacing: 0.12em;
+    padding: 3px 10px;
+    border-radius: 2px;
+  }
+  .tier-new { border: 1px solid #333; color: #666; }
+  .tier-rising { border: 1px solid rgba(200,184,255,0.4); color: var(--moon); }
+  .tier-full { border: 1px solid rgba(212,255,0,0.4); color: var(--acid); }
+
+  .streak-bar {
+    display: flex;
+    gap: 4px;
+  }
+  .sbar {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .sbar.on { background: var(--acid); }
+
+  /* SETTINGS */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 2px;
+  }
+
+  .setting-group {
+    background: var(--gray);
+    border: 1px solid var(--border);
+    padding: 32px;
+  }
+
+  .setting-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  .setting-desc {
+    font-size: 0.6rem;
+    color: #555;
+    letter-spacing: 0.08em;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-row-label { font-size: 0.65rem; letter-spacing: 0.08em; }
+  .setting-row-sub { font-size: 0.55rem; color: #555; margin-top: 3px; }
+
+  /* TOGGLE */
+  .toggle {
+    width: 40px; height: 22px;
+    background: var(--border);
+    border-radius: 999px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: none;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    background: #555;
+    border-radius: 50%;
+    transition: all 0.2s;
+  }
+  .toggle.on { background: rgba(0,255,136,0.15); }
+  .toggle.on::after { background: var(--green); left: 21px; }
+
+  /* INPUT CONFIG */
+  .config-input {
+    background: var(--black);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    padding: 10px 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 10px;
+  }
+  .config-input:focus { border-color: var(--moon); }
+
+  .config-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: #555;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  /* BLOCKED DAYS */
+  .day-toggles {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .day-toggle {
+    width: 36px; height: 36px;
+    border: 1px solid var(--border);
+    background: none;
+    color: #666;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .day-toggle.active { border-color: var(--acid); color: var(--acid); background: rgba(212,255,0,0.06); }
+  .day-toggle.off { border-color: var(--red); color: var(--red); background: rgba(255,49,49,0.06); }
+
+  /* SMS LOG */
+  .sms-log {
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  .sms-entry {
+    padding: 12px 0;
+    border-bottom: 1px solid #171717;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+  }
+  .sms-entry-meta { color: #555; font-size: 0.55rem; margin-bottom: 4px; }
+  .sms-entry-body { color: var(--white); line-height: 1.7; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #444;
+  }
+  .empty-state-icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .empty-state-text { font-size: 0.65rem; letter-spacing: 0.1em; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--gray);
+    border: 1px solid var(--moon);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    padding: 16px 24px;
+    z-index: 9000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.error { border-color: var(--red); }
+  .toast.success { border-color: var(--green); }
+
+  /* LOADING */
+  .loading-spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-top-color: var(--acid);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .stats-row { grid-template-columns: repeat(2,1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .settings-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">M<span>◐</span>ON
+    <div class="sidebar-tag">BARBER DASHBOARD</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">OVERVIEW</div>
+    <button class="nav-item active" onclick="showView('overview')">
+      <span class="nav-icon">◐</span> OVERVIEW
+    </button>
+    <button class="nav-item" onclick="showView('schedule')">
+      <span class="nav-icon">📅</span> SCHEDULE
+      <span class="nav-badge" id="todayBadge">0</span>
+    </button>
+    <div class="nav-label" style="margin-top:16px;">CLIENTS</div>
+    <button class="nav-item" onclick="showView('clients')">
+      <span class="nav-icon">👤</span> ALL CLIENTS
+    </button>
+    <button class="nav-item" onclick="showView('sms')">
+      <span class="nav-icon">💬</span> SEND SMS
+    </button>
+    <div class="nav-label" style="margin-top:16px;">SYSTEM</div>
+    <button class="nav-item" onclick="showView('settings')">
+      <span class="nav-icon">⚙</span> SETTINGS
+    </button>
+    <a class="nav-item" href="index.html" target="_blank">
+      <span class="nav-icon">↗</span> VIEW SITE
+    </a>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="barber-profile">
+      <div class="avatar">M</div>
+      <div>
+        <div class="barber-name">MOON</div>
+        <div class="barber-status">● ONLINE</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="topbarTitle">OVERVIEW</div>
+    <div class="topbar-right">
+      <div class="date-badge" id="todayDate"></div>
+      <button class="btn-sm green" onclick="showView('sms')">+ SEND SMS</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div class="view active" id="view-overview">
+      <div class="stats-row" style="margin-bottom:24px;">
+        <div class="stat-card">
+          <div class="stat-label">TODAY'S APPTS</div>
+          <div class="stat-value stat-moon" id="statToday">—</div>
+          <div class="stat-sub">bookings</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">TOTAL CLIENTS</div>
+          <div class="stat-value stat-acid" id="statClients">—</div>
+          <div class="stat-sub">in your book</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">THIS WEEK</div>
+          <div class="stat-value" id="statWeek">—</div>
+          <div class="stat-sub">bookings</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">TOTAL BOOKINGS</div>
+          <div class="stat-value stat-up" id="statTotal">—</div>
+          <div class="stat-sub">all time</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- TODAY -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">TODAY'S SCHEDULE</div>
+            <div class="panel-tag" id="todayDateLabel">—</div>
+          </div>
+          <div id="todayAppts">
+            <div class="empty-state">
+              <div class="empty-state-icon">◐</div>
+              <div class="empty-state-text">LOADING...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK SMS -->
+        <div class="panel sms-panel">
+          <div class="panel-header">
+            <div class="panel-title">QUICK SMS</div>
+            <div class="panel-tag">TWILIO</div>
+          </div>
+          <div class="sms-input-wrap">
+            <input class="sms-to" id="qsmsTo" placeholder="+1 (555) 000-0000" type="tel">
+          </div>
+          <div class="quick-replies">
+            <button class="qr-btn" onclick="fillTemplate('confirm')">✓ CONFIRM</button>
+            <button class="qr-btn" onclick="fillTemplate('remind')">⏰ REMINDER</button>
+            <button class="qr-btn" onclick="fillTemplate('cancel')">✕ CANCEL</button>
+            <button class="qr-btn" onclick="fillTemplate('reschedule')">↺ RESCHEDULE</button>
+            <button class="qr-btn" onclick="fillTemplate('running_late')">⌚ RUNNING LATE</button>
+          </div>
+          <textarea class="sms-body" id="qsmsBody" placeholder="Type your message or pick a template above..."></textarea>
+          <button class="btn-sm green" style="width:100%;padding:14px;" onclick="sendQuickSMS()">SEND SMS →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE VIEW -->
+    <div class="view" id="view-schedule">
+      <div class="panel" style="margin-bottom:24px;">
+        <div class="panel-header">
+          <div class="panel-title">ALL BOOKINGS</div>
+          <div style="display:flex;gap:8px;">
+            <select class="config-input" id="filterStatus" style="width:auto;margin:0;padding:8px 12px;" onchange="renderSchedule()">
+              <option value="all">ALL STATUS</option>
+              <option value="confirmed">CONFIRMED</option>
+              <option value="cancelled">CANCELLED</option>
+            </select>
+          </div>
+        </div>
+        <div id="allBookings">
+          <div class="empty-state"><div class="empty-state-icon">📅</div><div class="empty-state-text">LOADING...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTS VIEW -->
+    <div class="view" id="view-clients">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">CLIENT BOOK</div>
+          <div class="panel-tag" id="clientCount">0 CLIENTS</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CLIENT</th>
+                <th>TIER</th>
+                <th>VISITS</th>
+                <th>STREAK</th>
+                <th>POINTS</th>
+                <th>LAST VISIT</th>
+                <th>NOTES</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTable">
+              <tr><td colspan="8" style="text-align:center;color:#444;padding:40px;">LOADING...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SMS VIEW -->
+    <div class="view" id="view-sms">
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">SEND SMS</div>
+            <div class="panel-tag">VIA TWILIO</div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label class="config-label">TO (phone number)</label>
+            <input class="config-input" id="smsTo" placeholder="+1 (555) 000-0000" type="tel">
+          </div>
+          <div class="quick-replies" style="margin-bottom:12px;">
+            <button class="qr-btn" onclick="fillSMSTemplate('confirm')">✓ CONFIRM</button>
+            <button class="qr-btn" onclick="fillSMSTemplate('remind')">⏰ REMIND</button>
+            <button class="qr-btn" onclick="fillSMSTemplate('cancel')">✕ CANCEL</button>
+            <button class="qr-btn" onclick="fillSMSTemplate('reschedule')">↺ RESCHEDULE</button>
+            <button class="qr-btn" onclick="fillSMSTemplate('no_show')">⚠ NO-SHOW</button>
+            <button class="qr-btn" onclick="fillSMSTemplate('promo')">★ PROMO</button>
+          </div>
+          <textarea class="sms-body" id="smsBody" style="height:120px;" placeholder="Write your message..."></textarea>
+          <button class="btn-sm green" style="width:100%;padding:16px;margin-top:4px;" onclick="sendFullSMS()">SEND MESSAGE →</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">SMS LOG</div>
+            <div class="panel-tag" id="smsLogCount">0 SENT</div>
+          </div>
+          <div class="sms-log" id="smsLog">
+            <div class="empty-state">
+              <div class="empty-state-icon">💬</div>
+              <div class="empty-state-text">NO MESSAGES YET</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div class="view" id="view-settings">
+      <div class="settings-grid">
+
+        <div class="setting-group">
+          <div class="setting-title">API CONFIGURATION</div>
+          <div class="setting-desc">Connect JSONBin for booking storage and Twilio for SMS. All keys saved locally in your browser.</div>
+
+          <label class="config-label">JSONBIN BIN ID</label>
+          <input class="config-input" id="cfgBinId" placeholder="e.g. 64abc123..." oninput="saveConfig()">
+
+          <label class="config-label">JSONBIN API KEY</label>
+          <input class="config-input" id="cfgBinKey" placeholder="$2b$10$..." type="password" oninput="saveConfig()">
+
+          <label class="config-label">SMS PROXY ENDPOINT</label>
+          <input class="config-input" id="cfgSmsEndpoint" placeholder="https://your-worker.workers.dev/sms" oninput="saveConfig()">
+
+          <div style="margin-top:8px;padding:16px;background:var(--black);border:1px solid var(--border);font-size:0.6rem;color:#555;line-height:1.9;letter-spacing:0.06em;">
+            <strong style="color:var(--moon);">TWILIO SETUP NOTES</strong><br>
+            Twilio requires server-side calls (no CORS from browser).<br>
+            Deploy a tiny proxy using <strong style="color:var(--white);">Cloudflare Workers</strong> or <strong style="color:var(--white);">Netlify Functions</strong>.<br>
+            Your worker receives POST {to, body} and calls Twilio.<br>
+            <br>
+            <strong style="color:var(--moon);">JSONBIN SETUP</strong><br>
+            1. Go to jsonbin.io → Create a new Bin<br>
+            2. Set initial value: {"bookings":[],"clients":[]}<br>
+            3. Copy Bin ID + Master API Key above.
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-title">HOURS & AVAILABILITY</div>
+          <div class="setting-desc">Set your working days. Sunday is always off.</div>
+
+          <div style="margin-bottom:20px;">
+            <div class="config-label" style="margin-bottom:12px;">WORKING DAYS</div>
+            <div class="day-toggles" id="dayToggles"></div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-row-label">SMS REMINDERS</div>
+              <div class="setting-row-sub">Auto-send 24hr before appointment</div>
+            </div>
+            <button class="toggle on" id="toggleReminders" onclick="toggleSetting('reminders')"></button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-row-label">BOOKING CONFIRMATIONS</div>
+              <div class="setting-row-sub">SMS on new booking</div>
+            </div>
+            <button class="toggle on" id="toggleConfirm" onclick="toggleSetting('confirm')"></button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-row-label">LOYALTY SYSTEM</div>
+              <div class="setting-row-sub">Points + tier rewards active</div>
+            </div>
+            <button class="toggle on" id="toggleLoyalty" onclick="toggleSetting('loyalty')"></button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-row-label">ONLINE BOOKING</div>
+              <div class="setting-row-sub">Allow new bookings on site</div>
+            </div>
+            <button class="toggle on" id="toggleBooking" onclick="toggleSetting('booking')"></button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-title">SMS TEMPLATES</div>
+          <div class="setting-desc">Customize your automatic messages. Use {name}, {service}, {date}, {time} as placeholders.</div>
+
+          <label class="config-label">CONFIRMATION</label>
+          <textarea class="sms-body" id="tmplConfirm" style="height:70px;" oninput="saveTemplates()">✦ MOON CUTS — You're locked in!
+
+{service} on {date} at {time}.
+
+Reply CANCEL to cancel (2hr notice). See you soon 🌕</textarea>
+
+          <label class="config-label">REMINDER (24hr before)</label>
+          <textarea class="sms-body" id="tmplRemind" style="height:70px;" oninput="saveTemplates()">⏰ MOON CUTS — Heads up, {name}!
+
+Your {service} is TOMORROW at {time}.
+
+Reply CANCEL if you need to reschedule.</textarea>
+
+          <label class="config-label">CANCELLATION</label>
+          <textarea class="sms-body" id="tmplCancel" style="height:70px;" oninput="saveTemplates()">✕ MOON CUTS — Your {service} on {date} at {time} has been cancelled.
+
+DM or text to rebook. We got you 🌑</textarea>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-title">DANGER ZONE</div>
+          <div class="setting-desc">Irreversible actions. Be careful.</div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-row-label">CLEAR SMS LOG</div>
+              <div class="setting-row-sub">Wipes local SMS history</div>
+            </div>
+            <button class="btn-sm red" onclick="clearSMSLog()">CLEAR</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-row-label">TEST SMS</div>
+              <div class="setting-row-sub">Send test message to verify Twilio</div>
+            </div>
+            <button class="btn-sm" onclick="sendTestSMS()">SEND TEST</button>
+          </div>
+
+          <div style="margin-top:24px;padding:16px;background:var(--black);border:1px solid rgba(212,255,0,0.15);font-size:0.6rem;color:#888;line-height:1.9;letter-spacing:0.06em;">
+            <strong style="color:var(--acid);">◐ MOON BOOKING SYSTEM</strong><br>
+            Built for Moon Cuts.<br>
+            Storage: JSONBin.io · SMS: Twilio<br>
+            Gamification: Local + JSONBin sync<br>
+            <span style="color:#555;">v1.0 — share this URL with no one 🔒</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="services.js"></script>
+<script src="sms-templates.js"></script>
+<script>
+// ============================================================
+// CONFIG — pulled from config.js
+// ============================================================
+let CFG = {
+  binId:       MOON_CONFIG.JSONBIN_BIN_ID,
+  binKey:      MOON_CONFIG.JSONBIN_API_KEY,
+  smsEndpoint: MOON_CONFIG.SMS_ENDPOINT,
+};
+
+let SETTINGS = {
+  reminders: true,
+  confirm: true,
+  loyalty: true,
+  booking: true,
+  workDays: [1,2,3,4,5,6], // Mon-Sat
+};
+
+let TEMPLATES = {};
+let SMS_LOG = [];
+let DATA = { bookings: [], clients: [] };
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  // Set date
+  const now = new Date();
+  document.getElementById('todayDate').textContent = now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' }).toUpperCase();
+  document.getElementById('todayDateLabel').textContent = now.toLocaleDateString('en-US', { weekday:'long', month:'short', day:'numeric' }).toUpperCase();
+
+  loadLocalConfig();
+  loadData();
+  renderDayToggles();
+  renderSMSLog();
+  loadTemplates();
+}
+
+function loadLocalConfig() {
+  const saved = JSON.parse(localStorage.getItem('moonConfig') || '{}');
+  CFG = { ...CFG, ...saved };
+  document.getElementById('cfgBinId').value = CFG.binId || '';
+  document.getElementById('cfgBinKey').value = CFG.binKey || '';
+  document.getElementById('cfgSmsEndpoint').value = CFG.smsEndpoint || '';
+
+  const savedSettings = JSON.parse(localStorage.getItem('moonSettings') || '{}');
+  SETTINGS = { ...SETTINGS, ...savedSettings };
+  ['reminders','confirm','loyalty','booking'].forEach(k => {
+    const el = document.getElementById('toggle' + k.charAt(0).toUpperCase() + k.slice(1));
+    if (el) el.className = 'toggle ' + (SETTINGS[k] ? 'on' : '');
+  });
+
+  SMS_LOG = JSON.parse(localStorage.getItem('moonSMSLog') || '[]');
+}
+
+function saveConfig() {
+  CFG.binId = document.getElementById('cfgBinId').value.trim();
+  CFG.binKey = document.getElementById('cfgBinKey').value.trim();
+  CFG.smsEndpoint = document.getElementById('cfgSmsEndpoint').value.trim();
+  localStorage.setItem('moonConfig', JSON.stringify(CFG));
+  showToast('Config saved ✓', 'success');
+}
+
+function loadTemplates() {
+  const saved = JSON.parse(localStorage.getItem('moonTemplates') || '{}');
+  const defaults = {
+    confirm: document.getElementById('tmplConfirm').value,
+    remind: document.getElementById('tmplRemind').value,
+    cancel: document.getElementById('tmplCancel').value,
+  };
+  TEMPLATES = { ...defaults, ...saved };
+  document.getElementById('tmplConfirm').value = TEMPLATES.confirm;
+  document.getElementById('tmplRemind').value = TEMPLATES.remind;
+  document.getElementById('tmplCancel').value = TEMPLATES.cancel;
+}
+
+function saveTemplates() {
+  TEMPLATES.confirm = document.getElementById('tmplConfirm').value;
+  TEMPLATES.remind = document.getElementById('tmplRemind').value;
+  TEMPLATES.cancel = document.getElementById('tmplCancel').value;
+  localStorage.setItem('moonTemplates', JSON.stringify(TEMPLATES));
+}
+
+// ============================================================
+// JSONBIN
+// ============================================================
+async function loadData() {
+  if (!CFG.binId || !CFG.binKey) {
+    DATA = { bookings: [], clients: [] };
+    renderAll();
+    return;
+  }
+  try {
+    const r = await fetch(`https://api.jsonbin.io/v3/b/${CFG.binId}/latest`, {
+      headers: { 'X-Master-Key': CFG.binKey }
+    });
+    if (r.ok) {
+      const d = await r.json();
+      DATA = d.record;
+    }
+  } catch(e) {
+    showToast('Could not load data from JSONBin', 'error');
+  }
+  renderAll();
+}
+
+async function saveData() {
+  if (!CFG.binId || !CFG.binKey) return;
+  try {
+    await fetch(`https://api.jsonbin.io/v3/b/${CFG.binId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': CFG.binKey },
+      body: JSON.stringify(DATA)
+    });
+  } catch(e) {
+    showToast('Save failed', 'error');
+  }
+}
+
+// ============================================================
+// RENDER ALL
+// ============================================================
+function renderAll() {
+  renderStats();
+  renderTodayAppts();
+  renderSchedule();
+  renderClients();
+}
+
+function renderStats() {
+  const today = new Date().toISOString().split('T')[0];
+  const week = new Date(); week.setDate(week.getDate() - 7);
+  const weekStr = week.toISOString().split('T')[0];
+
+  const bookings = DATA.bookings || [];
+  const todayCount = bookings.filter(b => b.date === today && b.status !== 'cancelled').length;
+  const weekCount = bookings.filter(b => b.date >= weekStr && b.status !== 'cancelled').length;
+  const totalConfirmed = bookings.filter(b => b.status !== 'cancelled').length;
+
+  document.getElementById('statToday').textContent = todayCount;
+  document.getElementById('statClients').textContent = (DATA.clients || []).length;
+  document.getElementById('statWeek').textContent = weekCount;
+  document.getElementById('statTotal').textContent = totalConfirmed;
+  document.getElementById('todayBadge').textContent = todayCount;
+}
+
+function renderTodayAppts() {
+  const today = new Date().toISOString().split('T')[0];
+  const appts = (DATA.bookings || []).filter(b => b.date === today).sort((a,b) => a.time.localeCompare(b.time));
+
+  const el = document.getElementById('todayAppts');
+  if (!appts.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">◐</div><div class="empty-state-text">NO BOOKINGS TODAY</div></div>`;
+    return;
+  }
+  el.innerHTML = appts.map(b => apptCardHTML(b)).join('');
+}
+
+function renderSchedule() {
+  const filter = document.getElementById('filterStatus')?.value || 'all';
+  let bookings = [...(DATA.bookings || [])].sort((a,b) => (b.date+b.time).localeCompare(a.date+a.time));
+  if (filter !== 'all') bookings = bookings.filter(b => b.status === filter);
+
+  const el = document.getElementById('allBookings');
+  if (!bookings.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📅</div><div class="empty-state-text">NO BOOKINGS</div></div>`;
+    return;
+  }
+  el.innerHTML = bookings.map(b => apptCardHTML(b, true)).join('');
+}
+
+function apptCardHTML(b, showDate = false) {
+  const dateLabel = showDate ? new Date(b.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' · ' : '';
+  return `
+    <div class="appt-card ${b.status || 'confirmed'}" id="appt-${b.id}">
+      <div class="appt-time">
+        ${b.time.replace(' AM','').replace(' PM','')}
+        <small>${b.time.includes('AM') ? 'AM' : 'PM'}</small>
+      </div>
+      <div class="appt-info">
+        <div class="appt-name">${b.name}</div>
+        <div class="appt-service">${dateLabel}${b.service}</div>
+        <div class="appt-phone">${b.phone}${b.notes ? ' · ' + b.notes.substring(0,40) : ''}</div>
+      </div>
+      <div class="appt-actions">
+        <div class="appt-price">${b.price}</div>
+        ${b.status !== 'cancelled' ? `
+          <button class="btn-sm" onclick="smsClient('${b.phone}','${b.name}','${b.service}','${b.date}','${b.time}')">💬 SMS</button>
+          <button class="btn-sm red" onclick="cancelBooking('${b.id}')">✕ CANCEL</button>
+        ` : '<span style="font-size:0.55rem;color:var(--red);letter-spacing:0.1em;">CANCELLED</span>'}
+      </div>
+    </div>
+  `;
+}
+
+function renderClients() {
+  const clients = DATA.clients || [];
+  document.getElementById('clientCount').textContent = `${clients.length} CLIENTS`;
+
+  const tbody = document.getElementById('clientsTable');
+  if (!clients.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#444;padding:40px;">NO CLIENTS YET</td></tr>`;
+    return;
+  }
+
+  const sorted = [...clients].sort((a,b) => (b.visits||0) - (a.visits||0));
+  tbody.innerHTML = sorted.map(c => {
+    const tier = c.points >= 70 ? ['tier-full','🌕 FULL'] : c.points >= 30 ? ['tier-rising','🌒 RISING'] : ['tier-new','🌑 NEW'];
+    const streakDots = Array(5).fill(0).map((_, i) => `<div class="sbar ${i < Math.min(c.streak||0,5) ? 'on' : ''}"></div>`).join('');
+    return `
+      <tr>
+        <td><div class="client-name">${c.name}</div><div class="client-phone">${c.phone}</div></td>
+        <td><span class="tier-badge ${tier[0]}">${tier[1]}</span></td>
+        <td>${c.visits || 0}</td>
+        <td><div class="streak-bar">${streakDots}</div></td>
+        <td style="color:var(--acid)">${c.points || 0}</td>
+        <td style="color:#666;font-size:0.65rem;">${c.lastVisit || '—'}</td>
+        <td style="color:#666;font-size:0.6rem;max-width:160px;">${c.notes || '—'}</td>
+        <td>
+          <button class="btn-sm" onclick="document.getElementById('smsTo').value='${c.phone}';showView('sms')">SMS</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ============================================================
+// CANCEL BOOKING
+// ============================================================
+async function cancelBooking(id) {
+  if (!confirm('Cancel this booking and notify client?')) return;
+  const booking = DATA.bookings.find(b => b.id === id);
+  if (!booking) return;
+
+  booking.status = 'cancelled';
+  await saveData();
+  renderAll();
+
+  // Send cancel SMS
+  const msg = (TEMPLATES.cancel || '✕ Your booking on {date} at {time} has been cancelled.')
+    .replace('{name}', booking.name)
+    .replace('{service}', booking.service)
+    .replace('{date}', new Date(booking.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))
+    .replace('{time}', booking.time);
+
+  await sendSMS(booking.phone, msg);
+  showToast(`Booking cancelled. SMS sent to ${booking.name}.`, 'success');
+}
+
+// ============================================================
+// SMS
+// ============================================================
+const SMS_TEMPLATES = {
+  confirm: () => TEMPLATES.confirm || '✦ MOON CUTS — You\'re confirmed!',
+  remind: () => TEMPLATES.remind || '⏰ MOON CUTS — Your appointment is TOMORROW.',
+  cancel: () => TEMPLATES.cancel || '✕ MOON CUTS — Your booking has been cancelled.',
+  reschedule: () => 'Hey! We need to reschedule your appointment at MOON CUTS. DM us to find a new time 🌕',
+  running_late: () => '⌚ MOON CUTS — Running a few minutes behind. Be with you shortly!',
+  no_show: () => '⚠ MOON CUTS — We missed you today! Hit us up to rebook.',
+  promo: () => '★ MOON CUTS — Special offer this week. Book now and lock in your spot: [your link here]',
+};
+
+function fillTemplate(key) {
+  document.getElementById('qsmsBody').value = SMS_TEMPLATES[key]();
+}
+function fillSMSTemplate(key) {
+  document.getElementById('smsBody').value = SMS_TEMPLATES[key]();
+}
+
+function smsClient(phone, name, service, date, time) {
+  document.getElementById('smsTo').value = phone;
+  document.getElementById('smsBody').value = (TEMPLATES.remind || '⏰ {name}, your {service} is coming up on {date} at {time}. See you soon!')
+    .replace('{name}', name)
+    .replace('{service}', service)
+    .replace('{date}', new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))
+    .replace('{time}', time);
+  showView('sms');
+}
+
+async function sendQuickSMS() {
+  const to = document.getElementById('qsmsTo').value.trim();
+  const body = document.getElementById('qsmsBody').value.trim();
+  if (!to || !body) { showToast('Fill in number and message', 'error'); return; }
+  await sendSMS(to, body);
+}
+
+async function sendFullSMS() {
+  const to = document.getElementById('smsTo').value.trim();
+  const body = document.getElementById('smsBody').value.trim();
+  if (!to || !body) { showToast('Fill in number and message', 'error'); return; }
+  await sendSMS(to, body);
+}
+
+async function sendSMS(to, body) {
+  // Log it locally
+  SMS_LOG.unshift({ to, body, ts: new Date().toISOString(), status: CFG.smsEndpoint ? 'sent' : 'mock' });
+  localStorage.setItem('moonSMSLog', JSON.stringify(SMS_LOG.slice(0, 100)));
+  renderSMSLog();
+
+  if (!CFG.smsEndpoint) {
+    showToast(`SMS logged (mock) — configure endpoint in Settings`, 'success');
+    return;
+  }
+  try {
+    const r = await fetch(CFG.smsEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to, body })
+    });
+    if (r.ok) showToast(`SMS sent to ${to} ✓`, 'success');
+    else showToast('SMS failed — check endpoint', 'error');
+  } catch(e) {
+    showToast('SMS endpoint unreachable', 'error');
+  }
+}
+
+async function sendTestSMS() {
+  const to = prompt('Send test SMS to (enter phone):');
+  if (!to) return;
+  await sendSMS(to, '✦ MOON CUTS test message — if you got this, SMS is working!');
+}
+
+function renderSMSLog() {
+  const el = document.getElementById('smsLog');
+  document.getElementById('smsLogCount').textContent = `${SMS_LOG.length} SENT`;
+  if (!SMS_LOG.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">💬</div><div class="empty-state-text">NO MESSAGES YET</div></div>`;
+    return;
+  }
+  el.innerHTML = SMS_LOG.slice(0,30).map(s => `
+    <div class="sms-entry">
+      <div class="sms-entry-meta">${s.to} · ${new Date(s.ts).toLocaleString()} · <span style="color:${s.status==='sent'?'var(--green)':'#555'}">${s.status.toUpperCase()}</span></div>
+      <div class="sms-entry-body">${s.body.substring(0, 120)}${s.body.length > 120 ? '...' : ''}</div>
+    </div>
+  `).join('');
+}
+
+function clearSMSLog() {
+  if (!confirm('Clear SMS log?')) return;
+  SMS_LOG = [];
+  localStorage.removeItem('moonSMSLog');
+  renderSMSLog();
+  showToast('SMS log cleared', 'success');
+}
+
+// ============================================================
+// SETTINGS HELPERS
+// ============================================================
+function toggleSetting(key) {
+  SETTINGS[key] = !SETTINGS[key];
+  const map = { reminders:'toggleReminders', confirm:'toggleConfirm', loyalty:'toggleLoyalty', booking:'toggleBooking' };
+  const el = document.getElementById(map[key]);
+  if (el) el.className = 'toggle ' + (SETTINGS[key] ? 'on' : '');
+  localStorage.setItem('moonSettings', JSON.stringify(SETTINGS));
+  showToast(`${key.toUpperCase()}: ${SETTINGS[key] ? 'ON' : 'OFF'}`, 'success');
+}
+
+function renderDayToggles() {
+  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  document.getElementById('dayToggles').innerHTML = days.map((d, i) => {
+    const isSun = i === 0;
+    const isOn = !isSun && SETTINGS.workDays.includes(i);
+    return `<button class="day-toggle ${isSun ? 'off' : isOn ? 'active' : ''}" onclick="${isSun ? '' : `toggleDay(${i})`}">${d}</button>`;
+  }).join('');
+}
+
+function toggleDay(i) {
+  if (SETTINGS.workDays.includes(i)) SETTINGS.workDays = SETTINGS.workDays.filter(d => d !== i);
+  else SETTINGS.workDays.push(i);
+  localStorage.setItem('moonSettings', JSON.stringify(SETTINGS));
+  renderDayToggles();
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+const VIEW_TITLES = { overview:'OVERVIEW', schedule:'SCHEDULE', clients:'CLIENTS', sms:'SEND SMS', settings:'SETTINGS' };
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().includes(name === 'overview' ? 'overview' : name)) n.classList.add('active');
+  });
+  document.getElementById('topbarTitle').textContent = VIEW_TITLES[name] || name.toUpperCase();
+  if (name === 'schedule') renderSchedule();
+  if (name === 'clients') renderClients();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => t.className = 'toast', 3500);
+}
+
+// GO
+init();
+</script>
+</body>
+</html>
